@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<title>Lista de desejos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap">
+<style>
+:root{--bg:#f1f4f2;--surface:#fff;--ink:#16211c;--muted:#66736c;--line:#dfe6e2;--accent:#1f6f5c;--accent-ink:#fff;--accent-soft:#dff0ea;--danger:#c0392b;--hi:#d9480f;--md:#c98a00;--lo:#5b7c99;--shadow:0 1px 2px rgba(22,33,28,.06),0 6px 20px rgba(22,33,28,.05);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1411;--surface:#151f1a;--ink:#e8f1ec;--muted:#92a39a;--line:#25332c;--accent:#5fd3a8;--accent-ink:#06231a;--accent-soft:#17352b;--danger:#ff7b6b;--hi:#ff8a5c;--md:#f0b429;--lo:#8fb3d1;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1411;--surface:#151f1a;--ink:#e8f1ec;--muted:#92a39a;--line:#25332c;--accent:#5fd3a8;--accent-ink:#06231a;--accent-soft:#17352b;--danger:#ff7b6b;--hi:#ff8a5c;--md:#f0b429;--lo:#8fb3d1;--shadow:none;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 120px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+.sub{margin:6px 0 0;color:var(--muted)}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
+.icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.summary{background:var(--accent);color:var(--accent-ink);border-radius:20px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:end;margin-bottom:16px}
+.summary small{opacity:.8;font-size:.85rem}
+.total{font-size:clamp(2rem,9vw,2.8rem);font-weight:700;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.count{text-align:right}
+.count b{font-size:1.5rem;display:block;line-height:1.1}
+.tools{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.field{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+.row{display:flex;gap:8px;align-items:center}
+.chips{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;white-space:nowrap;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select.field{width:auto;min-height:40px;padding:6px 10px;border-radius:999px}
+.list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;border-left:5px solid var(--lo)}
+.card.p-alta{border-left-color:var(--hi)}.card.p-media{border-left-color:var(--md)}
+.check{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:transparent;display:grid;place-items:center;margin-top:2px}
+.check svg{width:16px;height:16px;stroke:var(--accent-ink);fill:none;stroke-width:3;opacity:0}
+.done .check{background:var(--accent);border-color:var(--accent)}.done .check svg{opacity:1}
+.name{font-weight:700;font-size:1.05rem;word-break:break-word}
+.done .name{text-decoration:line-through;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:.78rem;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.tag.prio{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.note{margin:6px 0 0;color:var(--muted);font-size:.9rem;word-break:break-word}
+.price{font-weight:700;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.acts{grid-column:2/4;display:flex;gap:6px;justify-content:flex-end;margin-top:2px}
+.link{border:0;background:transparent;color:var(--accent);padding:8px 10px;border-radius:10px;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;font-size:.9rem}
+.link.del{color:var(--danger)}
+.empty{text-align:center;padding:48px 16px;color:var(--muted)}
+.empty h2{color:var(--ink);margin:0 0 6px}
+.fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:0 22px;height:56px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.fab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round}
+dialog{border:0;padding:0;background:var(--surface);color:var(--ink);width:min(520px,100%);max-height:92dvh;border-radius:24px 24px 0 0;margin:auto auto 0;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+@media(min-width:600px){dialog{border-radius:24px;margin:auto}}
+form{padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+form h2{margin:0;font-size:1.4rem}
+label{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;gap:8px;margin-top:4px}
+.btn{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-weight:700}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tools2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:5;max-width:calc(100% - 32px)}
+.toast button{background:none;border:0;color:var(--accent);font-weight:700;padding:4px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lista de desejos</h1>
+      <p class="sub">Tudo o que você quer comprar, no seu tempo.</p>
+    </div>
+    <button class="icon-btn" id="theme" aria-label="Alternar tema claro e escuro"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </header>
+
+  <section class="summary" aria-live="polite">
+    <div><small>Ainda por comprar</small><div class="total" id="total">R$ 0,00</div></div>
+    <div class="count"><b id="cnt">0</b><small id="cntL">itens</small></div>
+  </section>
+
+  <div class="tools">
+    <input class="field" id="q" type="search" placeholder="Buscar item ou categoria" aria-label="Buscar">
+    <div class="row">
+      <div class="chips" role="group" aria-label="Filtrar">
+        <button class="chip" data-f="todos" aria-pressed="true">Todos</button>
+        <button class="chip" data-f="desejados" aria-pressed="false">Desejados</button>
+        <button class="chip" data-f="comprados" aria-pressed="false">Comprados</button>
+      </div>
+      <select class="field" id="sort" aria-label="Ordenar">
+        <option value="recente">Recentes</option>
+        <option value="prioridade">Prioridade</option>
+        <option value="menor">Menor preço</option>
+        <option value="maior">Maior preço</option>
+      </select>
+    </div>
+  </div>
+
+  <ul class="list" id="list"></ul>
+  <div class="empty" id="empty" hidden><h2>Sua lista está vazia</h2><p>Toque em “Novo item” para adicionar o primeiro desejo.</p></div>
+
+  <div class="tools2">
+    <button class="link" id="exp">Exportar backup</button>
+    <button class="link" id="imp">Importar backup</button>
+    <input type="file" id="file" accept="application/json" hidden>
+  </div>
+</div>
+
+<button class="fab" id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo item</button>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h2 id="dt">Novo item</h2>
+    <label>Nome<input class="field" id="f-name" required maxlength="80" placeholder="Ex.: Fone de ouvido"></label>
+    <div class="two">
+      <label>Preço (R$)<input class="field" id="f-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
+      <label>Prioridade<select class="field" id="f-prio" style="border-radius:14px;width:100%"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></label>
+    </div>
+    <label>Categoria<input class="field" id="f-cat" list="cats" maxlength="30" placeholder="Ex.: Tecnologia"></label>
+    <datalist id="cats"></datalist>
+    <label>Link da loja<input class="field" id="f-url" inputmode="url" placeholder="https://..."></label>
+    <label>Observações<textarea class="field" id="f-note" rows="2" maxlength="200" placeholder="Cor, modelo, motivo..."></textarea></label>
+    <div class="btns"><button type="button" class="btn" id="cancel">Cancelar</button><button type="submit" class="btn pri">Salvar</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo">Desfazer</button></div>
+
+<script>
+(function(){
+var KEY="lista-desejos-v1",items=[],filter="todos",editId=null,lastDel=null,tt;
+var $=function(s){return document.getElementById(s)};
+var fmt=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+function load(){try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){items=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function safeUrl(u){u=(u||"").trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;try{return new URL(u).href}catch(e){return""}}
+var PR={alta:0,media:1,baixa:2},PL={alta:"Prioridade alta",media:"Prioridade média",baixa:"Prioridade baixa"};
+
+function render(){
+  var q=$("q").value.trim().toLowerCase(),s=$("sort").value;
+  var pend=items.filter(function(i){return!i.done});
+  var tot=pend.reduce(function(a,i){return a+(+i.price||0)},0);
+  $("total").textContent=fmt.format(tot);
+  $("cnt").textContent=pend.length;$("cntL").textContent=pend.length===1?"item":"itens";
+  var v=items.filter(function(i){
+    if(filter==="desejados"&&i.done)return false;
+    if(filter==="comprados"&&!i.done)return false;
+    return!q||(i.name+" "+(i.cat||"")).toLowerCase().indexOf(q)>-1;
+  });
+  v.sort(function(a,b){
+    if(s==="prioridade")return PR[a.prio]-PR[b.prio]||b.created-a.created;
+    if(s==="menor")return(a.price||Infinity)-(b.price||Infinity);
+    if(s==="maior")return(b.price||0)-(a.price||0);
+    return b.created-a.created;
+  });
+  $("empty").hidden=v.length>0;
+  if(!v.length&&items.length)$("empty").innerHTML="<h2>Nada encontrado</h2><p>Tente outra busca ou outro filtro.</p>";
+  else if(!items.length)$("empty").innerHTML="<h2>Sua lista está vazia</h2><p>Toque em “Novo item” para adicionar o primeiro desejo.</p>";
+  $("list").innerHTML=v.map(function(i){
+    var u=safeUrl(i.url);
+    return '<li class="card p-'+i.prio+(i.done?' done':'')+'" data-id="'+i.id+'">'+
+    '<button class="check" data-a="done" aria-label="'+(i.done?'Marcar como desejado':'Marcar como comprado')+'"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button>'+
+    '<div><div class="name">'+esc(i.name)+'</div><div class="meta">'+(i.cat?'<span class="tag">'+esc(i.cat)+'</span>':'')+'<span class="tag prio">'+PL[i.prio]+'</span></div>'+(i.note?'<p class="note">'+esc(i.note)+'</p>':'')+'</div>'+
+    '<div class="price">'+(i.price?fmt.format(i.price):'—')+'</div>'+
+    '<div class="acts">'+(u?'<a class="link" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Abrir loja</a>':'')+'<button class="link" data-a="edit">Editar</button><button class="link del" data-a="del">Excluir</button></div></li>';
+  }).join("");
+  var cats=[];items.forEach(function(i){if(i.cat&&cats.indexOf(i.cat)<0)cats.push(i.cat)});
+  $("cats").innerHTML=cats.map(function(c){return'<option value="'+esc(c)+'">'}).join("");
+}
+
+function openForm(id){
+  editId=id||null;var it=items.filter(function(i){return i.id===id})[0]||{};
+  $("dt").textContent=id?"Editar item":"Novo item";
+  $("f-name").value=it.name||"";$("f-price").value=it.price||"";$("f-prio").value=it.prio||"media";
+  $("f-cat").value=it.cat||"";$("f-url").value=it.url||"";$("f-note").value=it.note||"";
+  $("dlg").showModal();setTimeout(function(){$("f-name").focus()},50);
+}
+function toast(m,undo){clearTimeout(tt);$("tmsg").textContent=m;$("undo").hidden=!undo;$("toast").hidden=false;tt=setTimeout(function(){$("toast").hidden=true;lastDel=null},5000)}
+
+$("add").onclick=function(){openForm()};
+$("cancel").onclick=function(){$("dlg").close()};
+$("dlg").addEventListener("click",function(e){if(e.target===$("dlg"))$("dlg").close()});
+$("form").onsubmit=function(e){
+  e.preventDefault();
+  var d={name:$("f-name").value.trim(),price:parseFloat($("f-price").value)||0,prio:$("f-prio").value,cat:$("f-cat").value.trim(),url:$("f-url").value.trim(),note:$("f-note").value.trim()};
+  if(!d.name)return;
+  if(editId){items=items.map(function(i){return i.id===editId?Object.assign({},i,d):i})}
+  else items.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),done:false,created:Date.now()},d));
+  save();$("dlg").close();render();toast(editId?"Item atualizado":"Item adicionado",false);
+};
+$("list").onclick=function(e){
+  var b=e.target.closest("[data-a]");if(!b)return;
+  var id=b.closest(".card").dataset.id,a=b.dataset.a;
+  if(a==="done"){items=items.map(function(i){return i.id===id?Object.assign({},i,{done:!i.done}):i});save();render()}
+  if(a==="edit")openForm(id);
+  if(a==="del"){var idx=items.findIndex(function(i){return i.id===id});lastDel={it:items[idx],idx:idx};items.splice(idx,1);save();render();toast("Item excluído",true)}
+};
+$("undo").onclick=function(){if(lastDel){items.splice(lastDel.idx,0,lastDel.it);lastDel=null;save();render();$("toast").hidden=true}};
+$("q").oninput=render;$("sort").onchange=render;
+document.querySelectorAll(".chip").forEach(function(c){c.onclick=function(){
+  filter=c.dataset.f;document.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed",x===c)});render()}});
+
+$("exp").onclick=function(){
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(items,null,2)],{type:"application/json"}));
+  a.download="lista-de-desejos.json";document.body.appendChild(a);a.click();a.remove();
+  toast("Backup gerado",false);
+};
+$("imp").onclick=function(){$("file").click()};
+$("file").onchange=function(){
+  var f=this.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{var d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;
+    items=d.filter(function(i){return i&&i.name}).map(function(i){return{id:i.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:String(i.name),price:+i.price||0,prio:PR[i.prio]!=null?i.prio:"media",cat:i.cat||"",url:i.url||"",note:i.note||"",done:!!i.done,created:i.created||Date.now()}});
+    save();render();toast("Backup importado",false)}catch(e){toast("Arquivo inválido. Use um backup exportado por este app.",false)}};
+  r.readAsText(f);this.value="";
+};
+
+$("theme").onclick=function(){
+  var cur=document.documentElement.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+  var n=cur==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",n);
+  try{localStorage.setItem("lista-tema",n)}catch(e){}
+};
+try{var t=localStorage.getItem("lista-tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}
+load();render();
+})();
+</script>
+</body>
+</html>
